@@ -3,6 +3,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const sidebar = document.querySelector('.sidebar');
   if (menu && sidebar) menu.addEventListener('click', () => sidebar.classList.toggle('open'));
 
+  document.querySelectorAll('.mobile-nav a').forEach((link) => {
+    if (link.getAttribute('href') === window.location.pathname) link.classList.add('active');
+  });
+
   document.querySelectorAll('.chip').forEach((chip) => {
     chip.addEventListener('click', () => {
       document.querySelectorAll('.chip').forEach((item) => item.classList.remove('active'));

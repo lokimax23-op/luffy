@@ -1,18 +1,29 @@
+import logging
+
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from django.core import signing
 from django.core.mail import send_mail
 from django.db.models import Q
+from django.db import connection
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import CommentForm, SignUpForm, TrackForm
 from .models import Like, Track
 
+logger = logging.getLogger(__name__)
+
 
 def healthz(request):
-    return JsonResponse({"status": "ok"})
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        return JsonResponse({"status": "ok", "database": "ok"})
+    except Exception:
+        logger.exception("Database health check failed")
+        return JsonResponse({"status": "error", "database": "unavailable"}, status=503)
 
 
 def home(request):

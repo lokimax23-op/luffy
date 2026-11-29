@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: owlslives
+    name: loki
     runtime: python
     plan: free
     buildCommand: bash build.sh

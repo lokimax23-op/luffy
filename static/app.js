@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const menu = document.querySelector('.menu-button');
+  const menu = document.querySelector('.menu-button, .menu');
   const sidebar = document.querySelector('.sidebar');
   if (menu && sidebar) menu.addEventListener('click', () => sidebar.classList.toggle('open'));
 

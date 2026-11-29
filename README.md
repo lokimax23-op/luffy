@@ -32,3 +32,10 @@ $env:MYSQL_PORT="3306"
 ```
 
 Open http://127.0.0.1:8000/
+
+## Deploy on Render
+
+1. Push this repository to GitHub or GitLab.
+2. In Render, choose **New > Blueprint** and select the repository.
+3. Render will read `render.yaml`, create a PostgreSQL database, and start the web service.
+4. Set `DJANGO_ALLOWED_HOSTS` to the Render hostname only if needed; `RENDER_EXTERNAL_HOSTNAME` is detected automatically.

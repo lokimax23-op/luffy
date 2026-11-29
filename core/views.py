@@ -1,10 +1,15 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import CommentForm, SignUpForm, TrackForm
 from .models import Like, Track
+
+
+def healthz(request):
+    return JsonResponse({"status": "ok"})
 
 
 def home(request):

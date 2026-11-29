@@ -1,4 +1,4 @@
-# Pulse
+# OwlsLives
 
 A YouTube and Spotify inspired media app built with Django.
 

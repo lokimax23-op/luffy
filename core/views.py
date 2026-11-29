@@ -28,9 +28,13 @@ def healthz(request):
 
 def home(request):
     query = request.GET.get("q", "").strip()
-    tracks = Track.objects.select_related("owner")
-    if query:
-        tracks = tracks.filter(Q(title__icontains=query) | Q(artist__icontains=query))
+    try:
+        tracks = Track.objects.select_related("owner")
+        if query:
+            tracks = tracks.filter(Q(title__icontains=query) | Q(artist__icontains=query))
+    except Exception:
+        logger.exception("Home database query failed")
+        tracks = []
     return render(request, "core/home.html", {"tracks": tracks, "query": query})
 
 

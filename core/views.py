@@ -1,5 +1,8 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import get_user_model
+from django.core import signing
+from django.core.mail import send_mail
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -24,12 +27,37 @@ def signup(request):
     if request.method == "POST":
         form = SignUpForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            login(request, user)
-            return redirect("home")
+            user = form.save(commit=False)
+            user.email = form.cleaned_data["email"]
+            user.is_active = False
+            user.save()
+
+            token = signing.dumps({"user_id": user.pk, "email": user.email})
+            verification_url = request.build_absolute_uri(f"/verify-email/{token}/")
+            send_mail(
+                "Verify your OwlsLives account",
+                f"Open this link to verify your email: {verification_url}",
+                None,
+                [user.email],
+                fail_silently=False,
+            )
+            return render(request, "registration/verification_sent.html", {"email": user.email})
     else:
         form = SignUpForm()
     return render(request, "registration/signup.html", {"form": form})
+
+
+def verify_email(request, token):
+    try:
+        payload = signing.loads(token, max_age=60 * 60 * 24 * 7)
+        user = get_user_model().objects.get(pk=payload["user_id"], email__iexact=payload["email"])
+    except (signing.BadSignature, get_user_model().DoesNotExist):
+        return render(request, "registration/verification_failed.html", status=400)
+
+    user.is_active = True
+    user.save(update_fields=["is_active"])
+    login(request, user)
+    return redirect("home")
 
 
 def track_detail(request, pk):

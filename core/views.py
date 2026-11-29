@@ -39,7 +39,7 @@ def signup(request):
                 f"Open this link to verify your email: {verification_url}",
                 None,
                 [user.email],
-                fail_silently=False,
+                fail_silently=True,
             )
             return render(request, "registration/verification_sent.html", {"email": user.email})
     else:
